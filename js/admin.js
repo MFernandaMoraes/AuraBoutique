@@ -107,13 +107,17 @@ function renderColecoes(lista) {
     card.querySelector('.btn-arquivar').addEventListener('click', async () => {
       const atual = colecoesCache.find(c => c.id_colecao == id);
       const novo = atual?.status === 'Arquivada' ? 'Em preparação' : 'Arquivada';
-      await axios.patch(`${API}/colecoes/${id}/status`, { status: novo });
+      await fetch(`${API}/colecoes/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: novo })
+      });
       carregarColecoes();
     });
 
     card.querySelector('.btn-remover').addEventListener('click', async () => {
       if (!confirm('Remover esta coleção? Os estilos vinculados também serão apagados.')) return;
-      await axios.delete(`${API}/colecoes/${id}`);
+      await fetch(`${API}/colecoes/${id}`, { method: 'DELETE' });
       carregarColecoes();
       carregarEstilos();
     });
@@ -157,7 +161,7 @@ function renderEstilos(lista) {
   $$('.style-card', grid).forEach(card => {
     card.querySelector('.btn-remover-estilo').addEventListener('click', async () => {
       if (!confirm('Remover este estilo?')) return;
-      await axios.delete(`${API}/estilos-diretriz/${card.dataset.id}`);
+      await fetch(`${API}/estilos-diretriz/${card.dataset.id}`, { method: 'DELETE' });
       carregarEstilos();
     });
   });
@@ -166,8 +170,8 @@ function renderEstilos(lista) {
 /* ---------- CARREGAR ---------- */
 async function carregarColecoes() {
   try {
-    const response = await axios.get(`${API}/colecoes`);
-    const lista = response.data;
+    const r = await fetch(`${API}/colecoes`);
+    const lista = await r.json();
     colecoesCache = lista;
     renderColecoes(lista);
     $('#countColecoes').textContent = `${lista.length} cadastrada(s)`;
@@ -195,8 +199,8 @@ async function carregarColecoes() {
 
 async function carregarEstilos() {
   try {
-    const response = await axios.get(`${API}/estilos-diretriz`);
-    const lista = response.data;
+    const r = await fetch(`${API}/estilos-diretriz`);
+    const lista = await r.json();
     renderEstilos(lista);
     $('#countEstilos').textContent = `${lista.length} cadastrada(s)`;
 
@@ -240,12 +244,21 @@ if (formColecao) {
     const payload = Object.fromEntries(fd.entries());
 
     try {
-      await axios.post(`${API}/colecoes`, payload);
+      const r = await fetch(`${API}/colecoes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        const j = await r.json();
+        alert(j.erro || 'Erro ao criar coleção.');
+        return;
+      }
       formColecao.reset();
       carregarColecoes();
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.erro || 'Erro ao criar coleção.');
+      alert('Não foi possível conectar ao servidor.');
     }
   });
 }
@@ -266,14 +279,23 @@ if (formEstilo) {
     }
 
     try {
-      await axios.post(`${API}/estilos-diretriz`, payload);
+      const r = await fetch(`${API}/estilos-diretriz`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        const j = await r.json();
+        alert(j.erro || 'Erro ao criar estilo.');
+        return;
+      }
       formEstilo.reset();
       paletaTemp = [];
       renderSwatches();
       carregarEstilos();
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.erro || 'Erro ao criar estilo.');
+      alert('Não foi possível conectar ao servidor.');
     }
   });
 }
