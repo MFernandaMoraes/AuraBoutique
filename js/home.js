@@ -248,7 +248,6 @@
     console.log('◈ Aura Boutique — Home Y2K carregada.');
     renderProdutos();
     initMobileMenu();
-    initNav();
     initNavActions();
     initNewsletter();
     initHeroFallback();

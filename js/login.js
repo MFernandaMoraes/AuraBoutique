@@ -150,7 +150,7 @@
             // ✅ Login OK — guarda os dados do cliente
             localStorage.setItem('cliente', JSON.stringify(json.cliente));
             
-            window.location.href = json.cliente.is_admin ? 'admin.html' : 'home.html';
+            window.location.href = json.cliente.is_admin ? 'admin.html' : 'index.html';
 
         } catch (err) {
             console.error(err);
